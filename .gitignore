@@ -1,0 +1,14 @@
+# In-progress HTML pages
+docling/pre_processed_html/*.html
+
+# Common files
+*.pyc
+__pycache__/
+
+# IDE
+.vscode/
+.idea/
+
+# Tokens/keys
+*.env
+credentials

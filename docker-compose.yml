@@ -1,0 +1,80 @@
+services:
+  python-streamlit:
+    build:
+      context: ./
+      dockerfile: Dockerfile.streamlit
+    ports:
+      - "80:8501"
+    networks:
+      - wiki-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./streamlit:/streamlit
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    tty: true
+  
+  python-docling:
+    build:
+      context: ./
+      dockerfile: Dockerfile.docling
+    environment:
+      LOG_LEVEL: debug
+    networks:
+      - wiki-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./docling:/docling
+    deploy:
+      resources:
+        limits:
+          # Use at most 100% of two CPUs each second.
+          cpus: '2.0'
+          memory: 2048M
+    tty: true
+
+  db:
+    image: timescale/timescaledb-ha:pg17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - wiki-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - postgres-ai-data:/home/postgres/pgdata/data
+    command: [ "-c", "ai.ollama_host=http://ollama:11434" ]
+
+  vectorizer-worker:
+    image: timescale/pgai-vectorizer-worker:latest
+    networks:
+      - wiki-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PGAI_VECTORIZER_WORKER_DB_URL: postgres://postgres:postgres@db:5432/postgres
+      OLLAMA_HOST: http://ollama:11434
+    command: [ "--poll-interval", "5s", "--log-level", "DEBUG" ]
+
+  ollama:
+    build:
+      context: ./
+      dockerfile: Dockerfile.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - wiki-network
+
+volumes:
+  postgres-ai-data:
+
+networks:
+  wiki-network:
+    driver: bridge

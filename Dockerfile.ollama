@@ -1,0 +1,19 @@
+FROM ollama/ollama:latest
+
+ENV OLLAMA_KEEP_ALIVE=24h
+ENV MODEL=nomic-embed-text
+
+RUN apt-get update -y && apt-get install curl -y
+
+COPY ./pull-ollama-models.sh /pull-ollama-models.sh
+RUN chmod +x /pull-ollama-models.sh && \
+    /pull-ollama-models.sh
+
+COPY ./ollama-entrypoint.sh /ollama-entrypoint.sh
+RUN chmod +x /ollama-entrypoint.sh
+
+ENTRYPOINT [ "/ollama-entrypoint.sh" ]
+
+EXPOSE 11434
+
+CMD ["serve"]

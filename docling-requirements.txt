@@ -1,0 +1,9 @@
+requests
+ipykernel
+python-dotenv
+pydantic
+docling
+streamlit
+psycopg[binary,pool]
+tiktoken
+beautifulsoup4

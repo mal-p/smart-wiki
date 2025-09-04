@@ -1,0 +1,33 @@
+# RAG Wiki application.
+
+[Unit]
+Description=AI Smart Wiki
+
+Wants=network-online.target
+After=network-online.target
+Requires=containerd.service
+After=containerd.service
+
+[Service]
+Type=simple
+
+WorkingDirectory=/opt/smart_wiki
+
+# Shutdown containers (if running) before start
+ExecStartPre=-/usr/bin/docker compose -f docker-compose.yml down
+ExecStart=/usr/bin/docker compose -f docker-compose.yml up
+ExecStop=/usr/bin/docker compose -f docker-compose.yml down
+
+# Restart settings
+Restart=on-failure
+RestartSec=60
+TimeoutStartSec=120
+TimeoutStopSec=60
+
+# Security settings
+ProtectSystem=full
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

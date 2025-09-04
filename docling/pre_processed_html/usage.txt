@@ -1,0 +1,1 @@
+Downloaded HTML pages are saved to this directory.
